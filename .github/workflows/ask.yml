@@ -1,0 +1,33 @@
+name: Open Q&A discussion
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Discussion title
+        required: true
+      body:
+        description: Discussion body
+        required: true
+
+permissions:
+  discussions: write
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create discussion in Q&A
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+        run: |
+          gh api graphql \
+            -f query='mutation($r:ID!,$c:ID!,$t:String!,$b:String!){
+              createDiscussion(input:{repositoryId:$r,categoryId:$c,title:$t,body:$b}){
+                discussion{ number url author{login} } } }' \
+            -f r=R_kgDOWWiNBw \
+            -f c=DIC_kwDOWWiNB84DNqxR \
+            -f t="$TITLE" \
+            -f b="$BODY"
